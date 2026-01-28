@@ -1,0 +1,29 @@
+from scapy.all import *
+
+# Step 1: Define the target IP address
+ip = IP(dst='8.8.4.4')
+
+# Step 2: Define the list of ports to scan
+ports = [53, 80, 443]
+
+# Step 3: Create a TCP packet with appropriate flags for the desired scan type
+tcp = TCP(sport=7777,dport=ports,flags="FPU")
+
+# Step 4: Create an IP packet and combine it with the TCP packet
+p = ip/tcp
+
+# Step 5: Send the packet and receive responses
+ans, unans = sr(p,verbose=0,timeout=2)
+
+# Step 6: Process the responses
+for a in ans:
+  sport = a.answer[TCP].sport
+  flags = a.answer[TCP].flags
+  if flags == "FPU":
+      print("Port %d is open" % sport)
+  else:
+      print("Port %d sent a %s response" % (sport,flags))
+
+for u in unans:
+  dport = u[TCP].dport
+  print("Port %d is closed" % dport)
